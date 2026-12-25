@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ekspedisi Islam Nusantara</title>
+<style>
+:root{--bg:#071326;--bg2:#0B1D3A;--card:#112A4E;--line:#254E85;--tx:#EAF3FF;--mut:#A9C4E8;--gold:#F5C451;--cy:#4FD8EB;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,sans-serif}
+main,footer{max-width:760px;margin:auto;padding:14px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.25;margin:.2em 0 .5em}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+button,input{font:inherit;color:var(--tx);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+button{cursor:pointer}button:hover:enabled{border-color:var(--cy)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--cy)}
+.p{background:var(--gold);color:#071326;border-color:var(--gold);font-weight:700}
+input{width:100%;margin:4px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.opt.sel{border:2px solid var(--cy);opacity:1}
+.gold{color:var(--gold)}.cy{color:var(--cy)}.mut{color:var(--mut)}
+.pos{display:block;width:88%;text-align:left;margin:0 0 10px}.pos:nth-of-type(even){margin-left:12%}
+.pos.on{border:2px solid var(--gold)}.pos.ok{border-color:var(--cy)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+svg{width:100%;height:auto;display:block}
+</style>
+</head>
+<body>
+<nav style="max-width:760px;margin:auto;padding:10px 14px 0;display:flex;gap:8px">
+  <button id="tabGuru" style="flex:1">👩‍🏫 Guru</button><button id="tabSiswa" style="flex:1">🧑‍🎓 Siswa</button>
+</nav>
+<main id="app"></main>
+
+<script>
+/* ========= PENGATURAN ========= */
+const PIN_GURU = "1234";   // ganti PIN di sini
+const DETIK = 20;          // waktu per soal
+/* Sinkronisasi antar-HP: isi URL Firebase Realtime Database, contoh
+   "https://proyek-anda-default-rtdb.asia-southeast1.firebasedatabase.app"
+   Kosongkan ("") untuk mode lokal (satu perangkat, beberapa tab). */
+const FIREBASE_URL = "";
+
+/* ========= BANK SOAL (mudah diedit) =========
+   q = soal, o = 5 opsi, k = indeks kunci (0=A,1=B,2=C,3=D,4=E)
+   fc = umpan balik benar, fw = umpan balik salah. JANGAN tulis jawaban di fc/fw.
+   h = petunjuk saat waktu habis (per pos). p = poin tiap soal. */
+const Q=(q,o,k,fc,fw)=>({q,o,k,fc,fw});
+const POS=[
+{n:"Basecamp Masuknya Islam ke Nusantara",lv:"Mudah",p:[4,4,4],h:"Ingat kembali teori asal pembawa Islam dan bukti-bukti awalnya.",s:[
+ Q("Apa arti “teori Gujarat” tentang masuknya Islam?",["Islam dibawa langsung oleh utusan dari Arab","Islam datang melalui pedagang dari wilayah India barat","Islam disebarkan pelaut dari Tiongkok","Islam berkembang dari ajaran yang dibawa orang Persia","Islam disebarkan pejabat utusan kerajaan dari Mesir"],1,"Kamu memahami bahwa nama teori menunjuk pada wilayah asal pembawanya.","Perhatikan nama teorinya. Di kawasan mana wilayah itu berada?"),
+ Q("Manakah contoh bukti arkeologis keberadaan Islam di Nusantara?",["Cerita lisan tentang tokoh sakti","Pendapat penulis buku masa kini","Ramalan tentang datangnya zaman baru","Lagu daerah bertema nasihat","Batu nisan Sultan Malik al-Saleh"],4,"Bukti arkeologis berupa benda peninggalan yang dapat diteliti.","Bedakan benda peninggalan dengan cerita atau pendapat."),
+ Q("Teori Mekkah berpendapat bahwa Islam masuk ke Nusantara …",["sejak abad ke-7 M, dibawa dari tanah Arab","baru pada abad ke-13 M dari India","pada abad ke-16 M bersama bangsa Eropa","pada abad ke-15 M dari Tiongkok","baru pada abad ke-17 M bersama kongsi dagang Eropa"],0,"Teori ini menekankan hubungan awal dan langsung dengan pusat lahirnya Islam.","Teori ini menunjuk waktu yang paling awal. Hubungkan dengan asal namanya.")]},
+{n:"Jalur Niaga & Pelabuhan",lv:"Sedang",p:[6,6,6],h:"Pikirkan peran laut, angin muson, dan pertemuan antarpedagang.",s:[
+ Q("Mengapa pelabuhan menjadi pintu awal penyebaran Islam?",["Penduduk pesisir diwajibkan pindah agama","Hanya di pesisir ada tempat ibadah","Pelabuhan jauh dari pengaruh penguasa","Pedagang singgah lama sehingga terjadi interaksi dengan warga","Pelabuhan tertutup bagi pendatang dari negeri lain"],3,"Interaksi yang berulang membuka ruang saling mengenal dan meneladani.","Islam menyebar secara damai. Apa yang terjadi saat pedagang menunggu angin muson?"),
+ Q("Manakah yang termasuk saluran dakwah melalui PERKAWINAN?",["Guru membuka pondok untuk santri","Dalang memainkan lakon bernapas Islam","Pedagang muslim menikah dengan putri bangsawan setempat","Saudagar menjual kain di bandar","Ulama menulis kitab untuk dipelajari murid"],2,"Kamu tepat mengklasifikasikan: ikatan keluarga memperluas komunitas muslim.","Kelompokkan tiap kegiatan: pendidikan, seni, niaga, atau ikatan keluarga."),
+ Q("Apa perbedaan utama saluran perdagangan dan saluran pendidikan?",["Perdagangan hanya memakai barter, pendidikan hanya memakai uang","Perdagangan memakai paksaan, pendidikan tidak","Perdagangan hanya di pedalaman, pendidikan hanya di laut","Perdagangan dilakukan raja, pendidikan dilakukan orang asing","Perdagangan lewat interaksi ekonomi, pendidikan lewat pembinaan ilmu"],4,"Kamu mampu membandingkan sarana dan proses kedua saluran.","Bandingkan kegiatan intinya. Apa yang dipertukarkan pada masing-masing?")]},
+{n:"Lembah Akulturasi & Budaya",lv:"Agak Sulit",p:[7,7,7],h:"Akulturasi memadukan budaya tanpa menghilangkan ciri aslinya.",s:[
+ Q("Akulturasi budaya Islam dan lokal berarti …",["budaya lama dihapus seluruhnya","dua budaya berpadu dan ciri asalnya masih dikenali","budaya Islam ditolak agar tradisi terjaga","dua budaya hidup terpisah tanpa saling memengaruhi","budaya asing menggantikan bahasa dan adat setempat"],1,"Inti akulturasi adalah perpaduan yang tidak melenyapkan identitas.","Pikirkan apa yang terjadi pada ciri budaya lama saat bertemu budaya baru."),
+ Q("Manakah contoh akulturasi pada bangunan?",["Masjid Agung Demak beratap tumpang","Candi Borobudur dengan stupa","Benteng bergaya Portugis","Rumah kaca bergaya Belanda","Gedung bioskop bergaya Eropa"],0,"Bentuk lokal dipakai untuk fungsi ibadah Islam.","Cari bangunan yang memadukan fungsi Islam dengan bentuk tradisional."),
+ Q("Kelompokkan: Sekaten, wayang berlakon Islami, dan tembang dakwah termasuk akulturasi bidang …",["arsitektur","sistem pemerintahan","seni dan tradisi","teknologi pelayaran","pertanian dan pengairan"],2,"Kamu menemukan ciri bersama dari ketiga contoh.","Apa kesamaan ketiganya: benda bangunan, aturan, atau ekspresi masyarakat?")]},
+{n:"Tanjakan Wali & Dakwah",lv:"Sulit",p:[8,8,8],h:"Kaitkan tiap wali dengan cara dakwahnya dan kondisi masyarakat.",s:[
+ Q("Sunan Kudus menganjurkan tidak menyembelih sapi. Makna strategi ini adalah …",["mengubah hukum halal sapi","memperoleh keuntungan dari jual beli sapi","menghindari perdagangan ternak","mewajibkan ajaran lama","menghormati perasaan masyarakat setempat agar dakwah diterima"],4,"Toleransi dan kebijaksanaan menjadi jalan dakwah.","Bedakan antara mengubah hukum dan bersikap bijak terhadap lingkungan."),
+ Q("Manakah pasangan wali dan media dakwah yang tepat?",["Sunan Gunung Jati: seni lukis Eropa","Sunan Drajat: armada perang","Sunan Giri: pahatan candi","Sunan Kalijaga: wayang","Sunan Ampel: pertunjukan opera"],3,"Kamu mengenali pemanfaatan budaya yang dekat dengan rakyat.","Pilih media yang benar-benar hidup di masyarakat Jawa dan dipakai untuk berdakwah."),
+ Q("Dibandingkan Sunan Kalijaga yang menonjol lewat seni, dakwah Sunan Drajat menonjol pada …",["pembuatan kapal dagang","penulisan prasasti","kepedulian sosial kepada kaum lemah","penaklukan wilayah","pembangunan benteng pertahanan"],2,"Kamu dapat membandingkan penekanan dakwah dua tokoh.","Ingat pesan Sunan Drajat tentang memberi kepada yang membutuhkan.")]},
+{n:"Puncak Jejak Peradaban Nusantara",lv:"Sulit, Sintesis",p:[8,8,9],h:"Rangkai hubungan antara jalur, tokoh, budaya, dan bukti.",s:[
+ Q("Rangkuman paling tepat tentang proses masuknya Islam ke Nusantara adalah …",["berlangsung bertahap, umumnya damai, lewat berbagai saluran","terjadi serentak melalui satu penaklukan","hanya melalui satu tokoh dari satu negeri","menghapus semua budaya lokal dalam waktu singkat","hanya berlangsung di istana tanpa melibatkan rakyat"],0,"Kamu merangkum waktu, cara, dan keragaman salurannya.","Uji setiap kata kunci: waktu, cara, dan jumlah saluran."),
+ Q("Apa perbandingan yang tepat antara teori Gujarat dan teori Persia?",["Keduanya menyatakan Islam datang dari Mesir","Keduanya menolak peran perdagangan","Gujarat memakai bukti tradisi Tabut; Persia memakai berita Marco Polo","Gujarat menyoroti kesamaan nisan dan jalur India; Persia menyoroti kemiripan tradisi","Keduanya hanya bersandar pada prasasti berbahasa Latin"],3,"Kamu membandingkan teori berdasarkan jenis argumennya.","Cocokkan tiap teori dengan jenis bukti yang biasa diajukan pendukungnya."),
+ Q("Sintesis terbaik dari adanya beberapa teori masuknya Islam ialah …",["hanya satu teori boleh dipelajari","semua teori pasti keliru karena berbeda","teori dipilih menurut selera tanpa memeriksa bukti","perbedaan teori membuktikan Islam tidak pernah berdagang","teori-teori dapat saling melengkapi karena hubungan berlangsung lama dan beragam"],4,"Berpikir sejarah berarti menimbang banyak bukti secara utuh.","Apakah proses yang panjang hanya mungkin memiliki satu sumber?")]}];
+const SOAL=POS.flatMap((p,i)=>p.s.map((s,j)=>({...s,pos:i,pt:p.p[j]})));
+
+/* ========= MODUL PENYIMPANAN / REALTIME =========
+   Antarmuka: all(), set(key,val), reset(). Untuk Supabase, buat adapter baru
+   dengan 3 fungsi ini (tabel room(key text primary key, val jsonb) + upsert). */
+function LocalStore(){
+ let m={},ch=null;
+ try{for(const k in localStorage)if(k.startsWith("ekp_"))m[k.slice(4)]=JSON.parse(localStorage[k])}catch(e){}
+ const save=(k,v)=>{m[k]=v;try{localStorage["ekp_"+k]=JSON.stringify(v)}catch(e){}};
+ const wipe=()=>{for(const k in m){try{localStorage.removeItem("ekp_"+k)}catch(e){}}m={}};
+ try{ch=new BroadcastChannel("ekp");ch.onmessage=({data:d})=>d.reset?wipe():save(d.k,d.v)}catch(e){}
+ return{all:()=>m,set(k,v){save(k,v);ch&&ch.postMessage({k,v})},reset(){wipe();ch&&ch.postMessage({reset:1})}}
+}
+function FirebaseStore(url){   // REST sederhana, tanpa SDK
+ let m={},busy=0,ver=0;
+ const send=(path,opt)=>{busy++;ver++;fetch(url+"/room"+path+".json",opt).catch(()=>{}).finally(()=>busy--)};
+ setInterval(async()=>{if(busy)return;const v=ver;try{const r=await fetch(url+"/room.json");if(r.ok){const d=await r.json();if(v===ver)m=d||{}}}catch(e){}},1500);
+ return{all:()=>m,set(k,v){m[k]=v;send("/"+k,{method:"PUT",body:JSON.stringify(v)})},reset(){m={};send("",{method:"DELETE"})}}
+}
+const db=FIREBASE_URL?FirebaseStore(FIREBASE_URL):LocalStore();
+
+/* ========= LOGIKA ========= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const ss={get(){try{return sessionStorage.ekp_me}catch(e){}},set(v){try{sessionStorage.ekp_me=v}catch(e){}}};
+let myId=ss.get()||"",me=null,view=myId?"siswa":"home",pos=0,qi=null,msg="",last=Date.now();
+if(myId)me=db.all()[myId]||null;
+const sesi=()=>(db.all().sesi||{st:"tunggu"}).st;
+const save=()=>db.set(me.id,me);
+const ans=s=>Object.entries(s.ans||{});
+const stat=s=>{const a=ans(s).filter(([i,x])=>x&&SOAL[i]);return{n:a.length,
+ b:a.filter(x=>x[1].o).length,
+ sk:a.reduce((t,[i,x])=>t+(x.o?SOAL[i].pt:0),0),
+ t:+a.reduce((t,x)=>t+(+x[1].t||0),0).toFixed(1)}};
+const posDone=(s,i)=>SOAL.every((q,j)=>q.pos!==i||(s.ans||{})[j]);
+const open=i=>me.val||i===0||posDone(me,i-1);
+const nextQ=i=>SOAL.findIndex((q,j)=>q.pos===i&&!(me.ans||{})[j]);
+const students=()=>Object.entries(db.all()).filter(([k,v])=>k.startsWith("s_")&&v&&v.nama).map(x=>x[1]);
+const rank=()=>students().filter(s=>!s.val).map(s=>({...s,...stat(s)})).sort((a,b)=>b.sk-a.sk||a.t-b.t||b.n-a.n);
+const status=s=>{const n=stat(s).n;if(n>=15)return"Selesai";if(sesi()==="akhir")return"Sesi berakhir";if(sesi()==="tunggu")return"Menunggu";return s.last==="x"?"Waktu habis":"Menjawab"};
+
+const board=()=>`<div class="c scroll"><h3>Papan peringkat</h3><table><tr><th>#<th>Nama<th>Benar<th>Skor<th>Waktu</tr>${rank().map((s,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||i+1}<td>${esc(s.nama)} <span class="mut">${esc(s.kelas)}</span><td>${s.b}/15<td class="gold">${s.sk}<td>${s.t} dtk</tr>`).join("")||"<tr><td colspan=5>Belum ada peserta.</tr>"}</table></div>`;
+
+/* ========= PEMANDANGAN & PENDAKI (naik tiap jawaban BENAR) ========= */
+const JALUR=[[50,278],[170,245],[105,200],[235,165],[175,115],[240,48]];
+function mountain(list){
+ const titik=b=>{const u=b/3,i=Math.min(4,Math.floor(u)),f=u-i,A=JALUR[i],B=JALUR[i+1];return[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f]};
+ const hitung={},pohon=(x,y)=>`<path d="M${x} ${y-30}l13 22h-7l10 16h-32l10-16h-7z" fill="#1F6B4A"/><rect x="${x-2}" y="${y+6}" width="4" height="8" fill="#7A4E2D"/>`;
+ return `<svg viewBox="0 0 440 300" role="img" aria-label="Pendakian gunung" style="border-radius:10px">
+ <rect width="440" height="300" fill="#17406E"/><circle cx="385" cy="45" r="22" fill="#F5C451"/>
+ <g fill="#CFE3FF" opacity=".8"><ellipse cx="80" cy="55" rx="38" ry="12"/><ellipse cx="103" cy="46" rx="22" ry="13"/><ellipse cx="345" cy="110" rx="34" ry="10"/></g>
+ <path d="M0 230L90 110L190 250ZM250 250L370 130L440 215V300H250Z" fill="#2C5C8C"/>
+ <path d="M0 300L240 40L440 300Z" fill="#3E5F52"/><path d="M205 78L240 40L270 79L252 72L240 86L225 72Z" fill="#fff"/>
+ <path d="M0 270Q130 250 240 285T440 265V300H0Z" fill="#245C45"/>
+ ${pohon(20,262)+pohon(300,250)+pohon(345,270)+pohon(405,255)+pohon(130,272)}
+ <polyline points="${JALUR.join(" ")}" fill="none" stroke="#F1D9A7" stroke-width="5" stroke-dasharray="9 5" stroke-linejoin="round"/>
+ ${JALUR.slice(1).map((c,i)=>`<path d="M${c[0]} ${c[1]}v-24l18 6-18 7" fill="#E5533D" stroke="#fff"/><text x="${c[0]-6}" y="${c[1]-8}" fill="#fff" font-size="12" font-weight="bold" text-anchor="end">Pos ${i+1}</text>`).join("")}
+ ${list.map(x=>{const b=stat(x).b,n=hitung[b]=(hitung[b]||0)+1,[px,py]=titik(b),X=px+(n-1)%6*20,Y=py-Math.floor((n-1)/6)*34;
+ return `<g data-c="${esc(x.id)}" data-x="${X}" data-y="${Y}" style="transform:translate(${X}px,${Y}px)" stroke-linecap="round">
+ <rect x="-11" y="-21" width="8" height="12" rx="3" fill="#E5533D"/><circle cy="-27" r="6" fill="#F3C39B"/><path d="M-7-30h14l-7-7z" fill="#F5C451"/>
+ <path d="M0-21V-9M0-9l-6 9M0-9l6 7M0-18l9 5" stroke="#fff" stroke-width="3" fill="none"/><path d="M10-16V1" stroke="#7A4E2D" stroke-width="2"/>
+ <text y="13" fill="#fff" stroke="#071326" stroke-width="3" paint-order="stroke" font-size="11" text-anchor="middle">${esc(x.nama.split(" ")[0].slice(0,8))}</text></g>`}).join("")}</svg>`}
+
+const V={
+home:()=>`<h1>🏔️ Ekspedisi Islam Nusantara</h1><p class="mut">Daki lima pos dan pahami jejak masuknya Islam. PAI kelas X.</p>
+<div class="c"><h3>Mode siswa</h3><label>Nama<input id="nama" maxlength="30"></label><label>Kelas<input id="kelas" value="X" maxlength="10"></label><button class="p" data-a="join">Masuk Ruang Tunggu</button></div>
+<p class="gold" id="err"></p>`,
+login:()=>`<div class="c"><h2>Masuk sebagai guru</h2><input id="pin" type="password" placeholder="PIN guru"><button class="p" data-a="guru">Buka dasbor</button><p class="gold" id="err"></p></div>`,
+guru:()=>{const s=sesi();return `<h2>Dasbor pendakian</h2><p>Status sesi: <b class="gold">${{tunggu:"Menunggu",mulai:"Berjalan",jeda:"Dijeda",akhir:"Berakhir"}[s]}</b>, ${students().length} siswa</p>
+<div class="c row"><button class="p" data-a="mulai" ${s!=="tunggu"?"disabled":""}>Mulai Ekspedisi</button><button data-a="jeda" ${s!=="mulai"&&s!=="jeda"?"disabled":""}>${s==="jeda"?"Lanjutkan":"Jeda"}</button><button data-a="akhir" ${s==="akhir"?"disabled":""}>Akhiri Sesi</button><button data-a="baru">${msg==="baru"?"Klik lagi: hapus semua data":"Sesi Baru"}</button></div>
+<div class="c">${mountain(students())}</div>
+<div class="c scroll"><table><tr><th>Siswa<th>Pos<th>Progres<th>Status<th>Waktu</tr>${students().map(x=>{const t=stat(x);return `<tr><td>${esc(x.nama)}${x.val?" (validator)":""}<td>${Math.min(5,Math.floor(t.n/3)+1)}<td>${Math.round(t.n/15*100)}%<td>${status(x)}<td>${t.t} dtk</tr>`}).join("")}</table></div>
+${board()}<div class="row"><button data-a="csv">Unduh Rekap Nilai (Excel/CSV)</button><button data-a="uji">Mode Uji Validator</button><button data-a="kunci">Kunci mode guru</button></div><p class="cy">${msg==="baru"?"":esc(msg)}</p>`},
+siswa:()=>{
+ if(!me)return `<div class="c">Data sesi tidak ditemukan.<p><button data-a="keluar">Kembali</button></p></div>`;
+ const s=sesi(),t=stat(me);
+ if(t.n>=15||(s==="akhir"&&!me.val))return rekap();
+ if(!me.val&&s==="tunggu")return `<div class="c"><h2>⛺ Ruang Tunggu</h2><p>Halo, <b>${esc(me.nama)}</b> (${esc(me.kelas)}).</p><p class="gold">🔒 Terkunci. Menunggu guru menekan “Mulai Ekspedisi”.</p>${mountain([me])}</div>`;
+ if(!me.val&&s==="jeda")return `<div class="c"><h2>⏸️ Ekspedisi dijeda</h2><p>Tunggu aba-aba guru.</p></div>`;
+ if(qi!==null)return quiz();
+ return `<h2>Peta ekspedisi</h2><div class="row"><span>${esc(me.nama)}</span><span class="gold">Skor ${t.sk}</span><span class="cy">${[0,1,2,3,4].filter(i=>posDone(me,i)).length}/5 pos</span></div><p></p>${mountain([me])}<p class="mut">Pendakimu naik setiap kali jawabanmu benar.</p>
+ ${POS.map((p,i)=>i).reverse().map(i=>{const d=posDone(me,i),jalan=!d&&SOAL.some((q,j)=>q.pos===i&&(me.ans||{})[j]);const st=d?"✅ Selesai":!open(i)?"🔒 Terkunci":jalan?"🥾 Sedang dijalani":"🚩 Terbuka";return `<button class="c pos ${d?"ok":open(i)?"on":""}" data-a="pos" data-i="${i}" ${d||!open(i)?"disabled":""}><b>Pos ${i+1}: ${POS[i].n}</b><br><span class="mut">${POS[i].lv}. ${st}</span></button>`}).join("")}`}};
+
+function quiz(){
+ const q=SOAL[qi],a=(me.ans||{})[qi],p=POS[q.pos];
+ return `<div class="row"><b>Pos ${q.pos+1}: ${p.n}</b></div><div class="row"><span>Soal ${qi+1}/15</span><span class="gold">Skor ${stat(me).sk}</span><span class="cy">⏱ <b id="tm"></b> dtk</span></div>
+ <div class="c"><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="opt ${a&&a.p===i?"sel":""}" data-a="pilih" data-i="${i}" ${a?"disabled":""}>${"ABCDE"[i]}. ${o}</button>`).join("")}</div>
+ ${a?`<div class="c" role="status"><h3 class="${a.o?"cy":"gold"}">${a.x?"Waktu Habis":a.o?"Tepat!":"Belum Tepat"} +${a.o?q.pt:0} poin</h3><p>${a.x?p.h:a.o?q.fc:q.fw}</p>${mountain([me])}<p></p><button class="p" data-a="lanjut">Lanjut</button></div>`:""}`}
+
+const summary=()=>{const t=stat(me);return `Ekspedisi Islam Nusantara\nNama: ${me.nama} (${me.kelas})\nSkor: ${t.sk}/100\nBenar: ${t.b}/15\nWaktu: ${t.t} detik\n`+POS.map((p,i)=>`Pos ${i+1}: ${posScore(i)}/${p.p.reduce((a,b)=>a+b)}`).join("\n")};
+const posScore=i=>SOAL.reduce((t,q,j)=>t+(q.pos===i&&me.ans?.[j]?.o?q.pt:0),0);
+function rekap(){
+ const t=stat(me),pr=t.sk>=85?"Penakluk Puncak":t.sk>=70?"Pendaki Tangguh":t.sk>=50?"Penjelajah":"Pendaki Pemula";
+ return `<div class="c"><h2>Rekap ekspedisi</h2>${mountain([me])}<p>${esc(me.nama)}, predikat <b class="gold">${pr}</b></p><h1 class="gold">${t.sk}/100</h1><p>${t.b} dari 15 benar, total waktu ${t.t} detik</p>
+ <table>${POS.map((p,i)=>`<tr><td>Pos ${i+1}: ${p.n}<td>${posScore(i)}/${p.p.reduce((a,b)=>a+b)}</tr>`).join("")}</table><p></p>
+ <div class="row"><button data-a="ulang" ${sesi()==="akhir"&&!me.val?"disabled":""}>Ulangi Ekspedisi</button><button data-a="salin">Salin Ringkasan</button><button data-a="unduh">Unduh Ringkasan</button><button data-a="keluar">Keluar</button></div><p class="cy">${esc(msg)}</p></div>${board()}`}
+
+let shown="",guruOK=false;const lama={};
+function paint(){
+ const h=V[view]();
+ if(h!==shown){shown=h;$("#app").innerHTML=h;
+  document.querySelectorAll("[data-c]").forEach(g=>{const id=g.dataset.c,baru=[g.dataset.x,g.dataset.y],o=lama[id];
+   if(o&&String(o)!==String(baru)&&g.animate)g.animate([{transform:`translate(${o[0]}px,${o[1]}px)`},{transform:`translate(${baru[0]}px,${baru[1]}px)`}],{duration:1200,easing:"ease-in-out"});
+   lama[id]=baru})}
+ $("#tabGuru").className=view==="guru"||view==="login"?"p":"";$("#tabSiswa").className=view==="home"||view==="siswa"?"p":"";
+ if($("#tm"))$("#tm").textContent=Math.ceil(me.ans?.[qi]?DETIK-me.ans[qi].t:me.rem??DETIK);
+}
+function answer(i){
+ if(me.ans?.[qi])return;
+ const t=i<0?DETIK:+(DETIK-me.rem).toFixed(1);
+ me.ans={...me.ans,[qi]:{p:i,o:i===SOAL[qi].k?1:0,t,x:i<0?1:0}};
+ me.last=i<0?"x":"j";save();paint();
+}
+setInterval(()=>{
+ const now=Date.now(),dt=(now-last)/1000;last=now;
+ if(myId&&!me){if(db.all()[myId])me={...db.all()[myId]}}
+ else if(me&&!db.all()[myId]&&sesi()==="tunggu"&&view==="siswa"){me=null;myId="";ss.set("");view="home"}
+ if(view==="siswa"&&me&&qi!==null&&!me.ans?.[qi]&&(me.val||sesi()==="mulai")){
+  const before=Math.ceil(me.rem);me.rem=Math.max(0,me.rem-dt);
+  if(me.rem<=0)answer(-1);else if(Math.ceil(me.rem)!==before)save();else db.all()[myId]=me;
+ }
+ paint();
+},250);
+
+function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain"}));a.download=name;a.click()}
+function join(nama,kelas,val){
+ myId="s_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);ss.set(myId);
+ me={id:myId,nama,kelas,ans:{},val};save();view="siswa";qi=null;
+}
+const A={
+ join(){const n=$("#nama").value.trim();if(!n){$("#err").textContent="Isi nama terlebih dahulu.";return}join(n,$("#kelas").value.trim()||"X",false)},
+ guru(){if($("#pin").value===PIN_GURU){guruOK=true;view="guru"}else $("#err").textContent="PIN salah."},
+ mulai:()=>db.set("sesi",{st:"mulai"}),jeda:()=>db.set("sesi",{st:sesi()==="jeda"?"mulai":"jeda"}),akhir:()=>db.set("sesi",{st:"akhir"}),
+ baru(){if(msg!=="baru"){msg="baru";return}db.reset();msg=""},
+ kunci(){guruOK=false;view="login"},
+ keluar(){view="home";me=null;myId="";ss.set("");qi=null;shown=""},
+ pos(el){const j=nextQ(+el.dataset.i);if(j<0)return;if(me.qi!==j){me.qi=j;me.rem=DETIK}qi=j;last=Date.now();save()},
+ pilih:el=>answer(+el.dataset.i),
+ lanjut(){const j=nextQ(SOAL[qi].pos);qi=j<0?null:j;if(j>=0){me.qi=j;me.rem=DETIK;last=Date.now();save()}},
+ ulang(){me.ans={};me.qi=null;me.last="";qi=null;msg="";save()},
+ salin(){const gagal=()=>{download("ringkasan.txt",summary());msg="Ringkasan diunduh."};navigator.clipboard?navigator.clipboard.writeText(summary()).then(()=>msg="Ringkasan disalin.",gagal):gagal()},
+ unduh:()=>download("ringkasan.txt",summary()),
+ uji(){if(!me||!me.val)join("Validator","Uji",true);view="siswa"},
+ csv(){const c=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  download("rekap.csv","\ufeff"+[["Peringkat","Nama","Kelas","Benar","Skor","Waktu (dtk)","Soal dijawab"],...rank().map((s,i)=>[i+1,s.nama,s.kelas,s.b,s.sk,s.t,s.n])].map(r=>r.map(c).join(",")).join("\n"))}
+};
+$("#app").onclick=e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;if(b.dataset.a!=="baru"&&msg==="baru")msg="";A[b.dataset.a](b);paint()};
+$("#tabGuru").onclick=()=>{view=guruOK?"guru":"login";paint()};
+$("#tabSiswa").onclick=()=>{view=myId?"siswa":"home";last=Date.now();paint()};
+paint();
+</script>
+</body>
+</html>
